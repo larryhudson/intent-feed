@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="topics-section">
+    <h2>Your Topics</h2>
+    <div class="topics-grid">
+        {% for topic in topics %}
+        <div class="topic-card">
+            <div class="topic-header">
+                <h3><a href="{{ url_for('show_feed', **{'topic-id': topic.id}) }}" class="topic-title-link">{{ topic.name }}</a></h3>
+                <div class="topic-actions">
+                    <form method="POST" action="{{ url_for('scan_topic', topic_id=topic.id) }}" style="display: inline;">
+                        <button type="submit" class="scan-button">Scan</button>
+                    </form>
+                    <a href="{{ url_for('edit_topic', topic_id=topic.id) }}" class="edit-topic-link">Edit</a>
+                </div>
+            </div>
+            {% if topic.description %}
+            <p class="topic-description">{{ topic.description }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if topics %}
+    <div class="actions">
+        <form method="POST" action="{{ url_for('generate_feed') }}">
+            <button type="submit" class="primary-button">Generate Feed</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('generate_feed', **{'only-new-topics': 'true'}) }}">
+            <button type="submit" class="secondary-button">Generate Feed for New Topics Only</button>
+        </form>
+        <form method="POST" action="{{ url_for('reset_feed') }}">
+            <button type="submit" class="reset-button">Start Over</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="edit-topic-section">
+    <h2>Edit Topic</h2>
+    
+    <form method="POST" class="topic-form">
+        <div class="form-group">
+            <label for="name">Topic Name *</label>
+            <input type="text" id="name" name="name" value="{{ topic.name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" placeholder="A brief description of what this topic encompasses">{{ topic.description or '' }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="user_context">User Context</label>
+            <textarea id="user_context" name="user_context" rows="4" placeholder="Relevant context about why you care about this topic, what you want to achieve, your current situation, goals, or specific interests">{{ topic.user_context or '' }}</textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="primary-button">Save Changes</button>
+            <a href="{{ url_for('show_topics') }}" class="secondary-button">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

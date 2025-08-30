@@ -5,8 +5,22 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "fastapi>=0.116.1",
-    "logfire>=4.3.6",
+    "flask[async]>=3.0.0",
     "pydantic-ai>=0.8.1",
     "sqlmodel>=0.0.24",
+    "python-dotenv>=1.0.0",
+    "ruff>=0.12.11",
+    "logfire>=4.3.6",
+    "exa-py>=1.15.4",
 ]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["intent"]

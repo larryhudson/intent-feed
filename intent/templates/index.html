@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="brain-dump-section">
+    <div class="instruction">
+        <p>Type out everything on your mind. We'll curate you a feed.</p>
+    </div>
+    
+    <form method="POST" action="{{ url_for('create_topics') }}" class="brain-dump-form">
+        <textarea name="brain_dump" placeholder="What's on your mind? Projects, goals, interests..." required minlength="10"></textarea>
+        <button type="submit" class="primary-button">Curate My Feed</button>
+    </form>
+    
+    <div class="reset-section">
+        <form method="POST" action="{{ url_for('reset_feed') }}">
+            <button type="submit" class="reset-button">Start Over</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

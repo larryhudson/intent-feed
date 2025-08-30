@@ -1,0 +1,1 @@
+- Please use 'uv add' to add the latest versions of dependencies.

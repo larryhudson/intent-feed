@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="feed-section">
+    {% if selected_topic %}
+    <div class="feed-filter-header">
+        <h2>{{ selected_topic.name }} Feed</h2>
+        <a href="{{ url_for('show_feed') }}" class="clear-filter-link">View All Topics</a>
+    </div>
+    {% endif %}
+    <div class="feed-grid">
+        {% for item in feed_items %}
+        <article class="link-card" data-topic-id="{{ item.topic_id }}">
+            <div class="link-header">
+                <span class="topic-pill">{{ item.topic_name }}</span>
+                <h4><a href="{{ item.url }}" target="_blank" class="link-title">{{ item.title }}</a></h4>
+            </div>
+            <div class="link-metadata">{{ item.domain }}{% if item.published_date %}, {{ item.published_date }}{% endif
+                %}</div>
+            <div class="link-content">
+                {% if item.snippet %}
+                <p class="link-snippet">{{ item.snippet }}</p>
+                {% endif %}
+                {% if item.reason %}
+                <p class="link-reason">{{ item.reason }}</p>
+                {% endif %}
+            </div>
+
+            <div class="feedback-section">
+                {% if item.archived_at %}
+                <div class="archived-status">
+                    <span class="archived-indicator">📁 Archived</span>
+                </div>
+                {% else %}
+                    <div class="feedback-and-archive">
+                        {% if item.feedback_is_good is not none %}
+                        <div class="feedback-status">
+                            <span class="feedback-indicator {{ 'positive' if item.feedback_is_good else 'negative' }}">
+                                {{ '👍' if item.feedback_is_good else '👎' }}
+                            </span>
+                            {% if item.feedback_text %}
+                            <span class="feedback-comment">{{ item.feedback_text }}</span>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <div class="feedback-buttons">
+                            <button class="feedback-btn thumbs-up" onclick="showFeedbackForm({{ item.id }}, 'good')">👍</button>
+                            <button class="feedback-btn thumbs-down"
+                                onclick="showFeedbackForm({{ item.id }}, 'bad')">👎</button>
+                        </div>
+                        {% endif %}
+                        
+                        <form method="POST" action="{{ url_for('archive_link', link_id=item.id) }}" style="display: inline;">
+                            <input type="hidden" name="topic_id" value="{{ request.args.get('topic-id', '') }}">
+                            <button type="submit" class="archive-btn" title="Archive this item">📁</button>
+                        </form>
+                    </div>
+                {% endif %}
+
+                <div class="feedback-form" id="feedback-form-{{ item.id }}" style="display: none;">
+                    <form method="POST" action="{{ url_for('add_feedback', link_id=item.id) }}">
+                        <input type="hidden" name="feedback_type" id="feedback-type-{{ item.id }}" value="">
+                        <textarea name="feedback_text" placeholder="Why was this helpful/unhelpful? (optional)"
+                            rows="2"></textarea>
+                        <div class="feedback-form-actions">
+                            <button type="submit" class="submit-feedback">Submit</button>
+                            <button type="button" onclick="hideFeedbackForm({{ item.id }})"
+                                class="cancel-feedback">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+    function showFeedbackForm(linkId, feedbackType) {
+        // Hide feedback buttons
+        const feedbackButtons = document.querySelector(`#feedback-form-${linkId}`).parentNode.querySelector('.feedback-buttons');
+        feedbackButtons.style.display = 'none';
+
+        // Show feedback form
+        const feedbackForm = document.getElementById(`feedback-form-${linkId}`);
+        feedbackForm.style.display = 'block';
+
+        // Set the feedback type
+        document.getElementById(`feedback-type-${linkId}`).value = feedbackType;
+
+        // Focus on the textarea
+        feedbackForm.querySelector('textarea').focus();
+    }
+
+    function hideFeedbackForm(linkId) {
+        // Hide feedback form
+        const feedbackForm = document.getElementById(`feedback-form-${linkId}`);
+        feedbackForm.style.display = 'none';
+
+        // Show feedback buttons again
+        const feedbackButtons = feedbackForm.parentNode.querySelector('.feedback-buttons');
+        feedbackButtons.style.display = 'flex';
+    }
+</script>
+{% endblock %}
